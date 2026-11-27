@@ -1,0 +1,11 @@
+const E=require('../src/engine.js');const fs=require('fs');
+const L=id=>JSON.parse(fs.readFileSync('seed/'+id+'.json')).values;
+const v=E.addValues(['NRTC','MIRAK','ELIM'].map(e=>L('A_2026-10_'+e)));
+const s=E.calcSheet(v);
+const exp={NS:119305953.8,GP:17442977.6,OPEX:12891482.5,OTH:821121.4,NIBT:5372616.5,EBITDA:6107283.4,NBI:4565532.5};
+for(const k in exp) console.log(k, s.total[k].toFixed(1), exp[k], Math.abs(s.total[k]-exp[k])<2?'OK':'XX');
+console.log('RET NIBT',s.divs.RET.NIBT.toFixed(1),'exp 1442991.4');
+const p=E.calcSheet(E.addValues(['NRTC','MIRAK','ELIM'].map(e=>L('A_2026-09_'+e))));
+console.log('Sep NS',p.total.NS.toFixed(1),'exp 123828762.3','GP',p.total.GP.toFixed(1),'exp 15593613.0');
+const h=E.calcSheet(L('A_2026-08_FHL')); console.log('Aug NS',h.total.NS.toFixed(1),'exp 108081561.1');
+const unknown=new Set();fs.readdirSync('seed').forEach(f=>{const d=JSON.parse(fs.readFileSync('seed/'+f));Object.values(d.values).forEach(a=>Object.keys(a).forEach(c=>{if(!E.ACC[c])unknown.add(c)}))});console.log('unknown',[...unknown]);
